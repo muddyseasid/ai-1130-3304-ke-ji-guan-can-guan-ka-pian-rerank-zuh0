@@ -1,0 +1,77 @@
+{
+  "visits": [
+    {
+      "member": "child",
+      "topic": "space",
+      "weight": 4
+    },
+    {
+      "member": "adult",
+      "topic": "robotics",
+      "weight": 3
+    },
+    {
+      "member": "child",
+      "topic": "sound",
+      "weight": 1
+    }
+  ],
+  "access_floor": 1,
+  "visit_minute": 95,
+  "queue_limit": 12,
+  "cards": [
+    {
+      "id": "Dome",
+      "topic": "space",
+      "floor": 1,
+      "queue": 8,
+      "open": 0,
+      "close": 90,
+      "group": "immersive",
+      "rate": 0.5
+    },
+    {
+      "id": "Orbit",
+      "topic": "space",
+      "floor": 2,
+      "queue": 5,
+      "open": 0,
+      "close": 60,
+      "group": "immersive",
+      "rate": 0.7
+    },
+    {
+      "id": "Hands",
+      "topic": "robotics",
+      "floor": 1,
+      "queue": 2,
+      "open": 20,
+      "close": 90,
+      "group": "interactive",
+      "rate": 0.5
+    },
+    {
+      "id": "Wave",
+      "topic": "sound",
+      "floor": 2,
+      "queue": 3,
+      "open": 0,
+      "close": 90,
+      "group": "audio",
+      "rate": 0.25
+    },
+    {
+      "id": "Laser",
+      "topic": "space",
+      "floor": 1,
+      "queue": 15,
+      "open": 0,
+      "close": 90,
+      "group": "interactive",
+      "rate": 0.9
+    }
+  ],
+  "card_limit": 3,
+  "switch_cost": 0.4,
+  "prior_strength": 1.5
+}
