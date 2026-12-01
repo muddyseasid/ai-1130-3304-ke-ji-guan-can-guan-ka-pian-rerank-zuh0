@@ -25,13 +25,21 @@ class RankedCardsRow(TypedDict):
     floor: StrictInt
     group: StrictStr
     id: StrictStr
+    legacy_observations: NotRequired[StrictInt]
+    observations: NotRequired[StrictInt]
     open: StrictInt
     posterior: float
     queue: StrictInt
     rate: float
+    revision: NotRequired[StrictInt]
     score: float
     support: StrictInt
     topic: StrictStr
+
+
+class TrialPushRequest(TypedDict):
+    exhibit_ids: list[StrictStr]
+    limit: NotRequired[StrictInt]
 
 
 class DeckDiversify(BaseModel):
@@ -41,6 +49,7 @@ class DeckDiversify(BaseModel):
     starting_floor: StrictInt
     card_limit: StrictInt
     switch_cost: float
+    trial_push: TrialPushRequest | None = None
 
     @model_validator(mode="after")
     def check_business_contract(self) -> Self:
@@ -48,6 +57,16 @@ class DeckDiversify(BaseModel):
             raise ValueError("重排卡不能缺少展项分组")
         if self.starting_floor < 0:
             raise ValueError("导览起点楼层无法定位")
+        request = self.trial_push
+        if request is not None:
+            ids = request["exhibit_ids"]
+            if not ids or any(not isinstance(identity, str) or not identity for identity in ids):
+                raise ValueError("试推展项编号不能为空")
+            if len(ids) != len(set(ids)):
+                raise ValueError("试推展项编号不能重复")
+            limit = request.get("limit", len(ids))
+            if not isinstance(limit, int) or limit < 0 or limit > len(ids):
+                raise ValueError("试推名额须介于 0 与试推展项数之间")
         return self
 
 

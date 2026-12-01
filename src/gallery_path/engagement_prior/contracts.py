@@ -25,10 +25,12 @@ class AdmittedCardsRow(TypedDict):
     floor: StrictInt
     group: NotRequired[StrictStr]
     id: StrictStr
+    legacy_observations: NotRequired[StrictInt]
     observations: NotRequired[StrictInt]
     open: NotRequired[StrictInt]
     queue: StrictInt
     rate: float
+    revision: NotRequired[StrictInt]
     topic: StrictStr
 
 
@@ -46,6 +48,10 @@ class EngagementPrior(BaseModel):
             raise ValueError("聚合偏好值超出馆方允许范围")
         if self.prior_strength > 100:
             raise ValueError("平滑强度超出展项样本范围")
+        if any(card.get("revision", 1) < 1 for card in self.admitted_cards):
+            raise ValueError("展项版次须为正整数")
+        if any(card.get("legacy_observations", 0) < 0 for card in self.admitted_cards):
+            raise ValueError("历史互动样本不能为负")
         return self
 
 

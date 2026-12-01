@@ -25,9 +25,12 @@ class CardsRow(TypedDict):
     floor: StrictInt
     group: StrictStr
     id: StrictStr
+    legacy_observations: NotRequired[StrictInt]
+    observations: NotRequired[StrictInt]
     open: StrictInt
     queue: StrictInt
     rate: float
+    revision: NotRequired[StrictInt]
     topic: StrictStr
 
 
@@ -44,6 +47,8 @@ class GalleryTimings(BaseModel):
             raise ValueError("请用当前馆区的展项列表")
         if any(not row["id"].strip() or not row["group"].strip() for row in self.cards):
             raise ValueError("展项须带卡号和打散分组")
+        if any(row.get("revision", 1) < 1 for row in self.cards):
+            raise ValueError("展项版次须为正整数")
         return self
 
 

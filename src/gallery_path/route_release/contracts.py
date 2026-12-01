@@ -24,6 +24,7 @@ class TourCardsRow(TypedDict):
     floor: StrictInt
     group: StrictStr
     id: StrictStr
+    trial: NotRequired[StrictBool]
     utility: float
 
 

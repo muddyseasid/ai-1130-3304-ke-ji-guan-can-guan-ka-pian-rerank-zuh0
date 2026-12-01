@@ -17,7 +17,7 @@ def test_service_routes_expose_every_business_contract(client):
         schema = response.json()
         assert schema["stage"] == stage
         assert schema["required"]
-        assert set(schema["required"]) == schema["fields"].keys()
+        assert set(schema["required"]).issubset(schema["fields"].keys())
 
 
 @pytest.mark.parametrize("stage", STAGES)
@@ -122,7 +122,8 @@ def test_field_catalog_reports_independent_stage_inputs(client):
     for name in STAGES:
         schema = client.get(f"/api/{name}/schema").json()
         example = client.post(f"/api/{name}/inspect", json={}).json()
-        assert set(example["inputs"]) == set(schema["required"])
+        assert set(schema["required"]).issubset(set(example["inputs"]))
+        assert set(example["inputs"]).issubset(schema["fields"].keys())
         assert example["observations"]
         assert not set(example["outputs"]).intersection({"stages", "receipt_sha256"})
 
@@ -174,7 +175,9 @@ def test_undeclared_fields_cannot_replace_a_stage_result(case):
         run(accidental)
     assert problem.value.code == "INVALID_DOCUMENT"
     assert problem.value.fields == [{"field": "decision", "kind": "unexpected"}]
-    assert sorted(case) == known_fields()
+    assert sorted(case) != known_fields()
+    assert set(case).issubset(known_fields())
+    assert "trial_push" in known_fields()
 
 
 def test_workflow_stage_output_matches_independent_probe(case):

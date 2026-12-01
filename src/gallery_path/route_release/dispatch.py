@@ -24,10 +24,14 @@ def handoff(request: RouteRelease, outcome: dict) -> dict:
             closed.append(caption)
         if "QUEUE_LIMIT" in issues:
             queue_full.append(caption)
+    trial_exhibits = [
+        stop["exhibit"] for stop in outcome["journey"] if stop.get("trial")
+    ]
     return {
         "guide": "按展项顺序导览",
         "segments": segments,
         "check_in_at": request.starting_floor,
         "closed_for_time": sorted(closed),
         "queue_pause": sorted(queue_full),
+        "trial_exhibits": trial_exhibits,
     }

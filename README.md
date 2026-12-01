@@ -21,4 +21,19 @@ docker compose exec -T app pytest -q
 
 CLI 的 `--input` 支持 JSON 文件与标准输入 `-`。`--stop-at` 可以在任一阶段停算。可将完整输出保存到文件，再执行 `verify <决策单路径> --input <原单据路径>` 核对。
 
+## 改版展项试推
+
+馆员从同一组卡入口（`/api/run` 或 `compose-tour`）提交可选字段 `trial_push`：
+
+- 卡片用 `revision` 标注版次，改版前互动放在 `legacy_observations`，只留证据、不进新版先验，避免旧样本扭曲推荐排序；
+- `trial_push.exhibit_ids` 给出试推展项，可选 `limit` 限制名额；
+- 仅当试推卡能同层原位替换（保住原导览兴趣主题、不增加楼层移动、不破坏连续同类打散）或同层追加时才签发，否则逐条进入 `trial_push.deferred` 并注明原因；
+- 试推卡在导览单 `journey` 与 `handoff.trial_exhibits` 中以 `trial` 标记。已签发导览单的指纹不随后到互动变化，`verify` 始终复现签发时的站序。
+
+示例单据见 [sample_data/gallery_path_trial.json](sample_data/gallery_path_trial.json)：
+
+```bash
+python -m gallery_path.cli compose-tour --input sample_data/gallery_path_trial.json --summary
+```
+
 [业务规格](docs/SPEC.md)

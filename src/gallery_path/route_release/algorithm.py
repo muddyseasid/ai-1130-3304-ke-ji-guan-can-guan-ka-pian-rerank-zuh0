@@ -16,15 +16,16 @@ def calculate(request: RouteRelease) -> dict:
             raise ValueError("ineligible route card")
         stop_ids.add(item["id"])
         levels = abs(item["floor"] - last_floor)
-        journey.append(
-            {
-                "position": rank,
-                "exhibit": item["id"],
-                "floor": item["floor"],
-                "stairs_or_lift": levels,
-                "utility": item["utility"],
-            }
-        )
+        stop = {
+            "position": rank,
+            "exhibit": item["id"],
+            "floor": item["floor"],
+            "stairs_or_lift": levels,
+            "utility": item["utility"],
+        }
+        if item.get("trial"):
+            stop["trial"] = True
+        journey.append(stop)
         last_floor = item["floor"]
     outcome = {
         "decision": "PUBLISH_DECK" if journey else "SHOW_FLOOR_MAP",
@@ -44,5 +45,6 @@ def review(request: RouteRelease, output: dict) -> dict:
         "sequence_floors": len({stop["floor"] for stop in output["journey"]}),
         "floor_transitions": output["changes_of_floor"],
         "excluded_operation_cards": len(output["excluded_by_operations"]),
+        "trial_stops": sum(1 for stop in output["journey"] if stop.get("trial")),
     }
     return result

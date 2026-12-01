@@ -18,7 +18,7 @@ STAGES = MappingProxyType(
         "route_release": route_release,
     }
 )
-CASE_FIELDS = frozenset(
+REQUIRED_FIELDS = frozenset(
     [
         "access_floor",
         "card_limit",
@@ -30,6 +30,8 @@ CASE_FIELDS = frozenset(
         "visits",
     ]
 )
+OPTIONAL_FIELDS = frozenset(["trial_push"])
+CASE_FIELDS = REQUIRED_FIELDS | OPTIONAL_FIELDS
 
 
 class WorkflowError(ValueError):
@@ -49,9 +51,13 @@ def known_fields() -> list[str]:
 
 def check_envelope(values: dict) -> None:
     issues = [
-        {"field": field, "kind": "missing" if field in CASE_FIELDS else "unexpected"}
-        for field in sorted(CASE_FIELDS ^ values.keys())
+        {"field": field, "kind": "missing"}
+        for field in sorted(REQUIRED_FIELDS - values.keys())
     ]
+    issues.extend(
+        {"field": field, "kind": "unexpected"}
+        for field in sorted(values.keys() - CASE_FIELDS)
+    )
     if issues:
         raise WorkflowError("INVALID_DOCUMENT", fields=issues)
 
